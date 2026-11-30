@@ -70,6 +70,7 @@ footer{max-width:760px;margin:18px auto 0;padding:0 14px;color:#779b87;font-size
 @media(min-width:620px){main{padding-top:26px}.card{padding:19px}.tabs{gap:10px}.tab{font-size:13px}}
 @media(max-width:360px){.two{grid-template-columns:1fr}.actions{grid-template-columns:1fr}.brand-name{font-size:12px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+.character-renderer{width:100%;max-width:520px;margin:12px auto 4px;border:1px solid #315f49;border-radius:12px;overflow:hidden;background:radial-gradient(ellipse at 50% 25%,#1c3d2c,#07110e 72%)}.character-renderer ara-character{display:block;width:100%;height:min(112vw,460px);max-height:460px;--unused:0}.renderer-status{font-size:11px;color:var(--muted);text-align:center;margin:6px 0 0}.character-renderer ara-character::part(status){color:#f2d898}
 </style>
 </head>
 <body>
@@ -162,6 +163,12 @@ footer{max-width:760px;margin:18px auto 0;padding:0 14px;color:#779b87;font-size
    </div>
    <div class="field"><label for="char-hair-custom">CUSTOM APPEARANCE NOTES</label><input id="char-hair-custom" type="text" maxlength="180" placeholder="Optional custom details"></div>
    <div class="field"><label for="char-description">DISTINGUISHING DETAILS</label><textarea id="char-description" maxlength="3000" placeholder="Describe facial features, proportions, clothing, accessories, and other design details."></textarea></div>
+   <div class="character-renderer">
+    <h2 style="padding:12px 12px 0">LIVE 3D HUMAN RENDERER</h2>
+    <p class="help" style="padding:0 12px">Interactive rigged 3D preview. Drag to rotate; use the controls above to rebuild the character.</p>
+    <ara-character id="character-3d-renderer" preset="The Soldier" animation="idle" detail="low" background="#07110e" zoom orbit="true" margin="1.45"></ara-character>
+    <p id="character-renderer-status" class="renderer-status" role="status" aria-live="polite">Loading Ara 3D character engine…</p>
+   </div>
    <div class="character-preview"><h2>LIVE CHARACTER SPECIFICATION</h2><p class="help">Selections update this profile immediately. The 3D renderer is the next phase.</p><div id="character-preview-content" class="character-preview-content" aria-live="polite"></div></div>
    <label class="checkline"><input type="checkbox" id="char-consent"><span>This character is fictional, or any real person's likeness is used with that adult person's explicit permission.</span></label>
    <div class="actions">
@@ -169,7 +176,7 @@ footer{max-width:760px;margin:18px auto 0;padding:0 14px;color:#779b87;font-size
     <button class="btn secondary" type="button" id="cancel-character-edit" hidden>CANCEL EDIT</button>
     <button class="btn secondary" type="button" id="character-to-brief">USE IN IMAGE BRIEF</button>
    </div>
-   <div class="notice">3D body customization, rigging, facial animation, and motion controls are planned for a later phase.</div>
+   <div class="notice">The live 3D renderer is active. Body build, height, age, presentation, skin tint, and supported hair choices feed the model. Some fine facial and clothing controls remain profile metadata until their model mappings are added.</div>
   </div>
  </section>
 
@@ -196,6 +203,54 @@ footer{max-width:760px;margin:18px auto 0;padding:0 14px;color:#779b87;font-size
  'use strict';
  var STORAGE_KEY='coreless64.creator.mobile.v1';
  var state=readState();
+ var araEngineReady=false,araPendingUrl=null,araActiveUrl=null;
+ var araElement=document.getElementById('character-3d-renderer');
+ var araStatus=document.getElementById('character-renderer-status');
+ function setAraStatus(message){if(araStatus)araStatus.textContent=message;}
+ function loadAraEngine(){
+  var loader=document.createElement('script');loader.type='module';
+  loader.src='https://cdn.jsdelivr.net/npm/ara3d@0.22.0/dist/embed.js';
+  loader.onload=function(){customElements.whenDefined('ara-character').then(function(){araEngineReady=true;setAraStatus('3D engine ready · building character preview…');updateAraCharacterRenderer();});};
+  loader.onerror=function(){setAraStatus('3D engine could not load. Check your internet connection and reload this page.');};
+  document.head.appendChild(loader);
+ }
+ function araCharacterParams(){
+  var c=characterConfig(),presentation=c.presentation||'Masculine',build=c.build||'Average';
+  var body={Average:[0.5,0.5],Lean:[0.25,0.32],Athletic:[0.78,0.43],Curvy:[0.5,0.72],Muscular:[0.94,0.5],Broad:[0.68,0.78],Petite:[0.3,0.36]}[build]||[0.5,0.5];
+  var height={'Short':0.25,'Average height':0.5,'Tall':0.75,'Very tall':0.9}[c.height]||0.5;
+  var skin={'Very fair':'#ffffff','Fair':'#f3e6d8','Light':'#ead4bd','Medium':'#d7b18e','Olive':'#c9a27c','Tan':'#bd9067','Brown':'#9a6948','Deep brown':'#704a34'}[c.skin]||'#ffffff';
+  var hairColor={'Black':'#211b18','Dark brown':'#3a261d','Brown':'#69452e','Blonde':'#b99a55','Red':'#8b3f2e','Gray':'#888888','White':'#d7d4ca','Other / custom':'#69452e'}[c.hair]||'#211b18';
+  var hairStyle=c.hairStyle==='Braided'?'box_braids':(c.hairStyle==='Shaved'?'buzz':'short02');
+  var preset=presentation==='Feminine'?'The Female Executive':(presentation==='Androgynous'?'The Adventurer':'The Soldier');
+  return {kind:'ara-character',version:1,preset:preset,params:{
+   name:c.name||'Coreless character',ageYears:Number(c.age)||25,
+   gender:presentation==='Feminine'?0:(presentation==='Masculine'?1:0.5),
+   muscle:body[0],weight:body[1],height:height,skinTint:skin,hair:hairStyle,hairColor:hairColor,
+   detail:'low',rig:'game',restPose:'A',animations:true,expression:'neutral'
+  }};
+ }
+ function updateAraCharacterRenderer(){
+  if(!araElement)return;
+  if(!araEngineReady){setAraStatus('Loading Ara 3D character engine…');return;}
+  try{
+   var json=JSON.stringify(araCharacterParams()),url=URL.createObjectURL(new Blob([json],{type:'application/json'}));
+   if(araPendingUrl)URL.revokeObjectURL(araPendingUrl);
+   araPendingUrl=url;setAraStatus('Building updated 3D character…');
+   araElement.setAttribute('src',url);
+  }catch(error){setAraStatus('3D preview update failed: '+error.message);}
+ }
+ if(araElement){
+  araElement.addEventListener('load',function(){
+   if(araActiveUrl&&araActiveUrl!==araPendingUrl)URL.revokeObjectURL(araActiveUrl);
+   araActiveUrl=araPendingUrl;araPendingUrl=null;
+   setAraStatus('3D character ready · drag to rotate');
+  });
+  araElement.addEventListener('error',function(event){
+   if(araPendingUrl){URL.revokeObjectURL(araPendingUrl);araPendingUrl=null;}
+   setAraStatus('3D character error: '+(event.detail&&event.detail.message||'Unable to build this profile.'));
+  });
+ }
+ loadAraEngine();
  var toastTimer;
  function readState(){try{var v=JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}');return{briefs:Array.isArray(v.briefs)?v.briefs:[],characters:Array.isArray(v.characters)?v.characters:[]};}catch(e){return{briefs:[],characters:[]};}}
  function persist(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));return true;}catch(e){notify('Browser storage is full or unavailable. Export or remove saved items.');return false;}}
@@ -207,7 +262,9 @@ footer{max-width:760px;margin:18px auto 0;padding:0 14px;color:#779b87;font-size
  function characterConfig(){return{name:fieldValue('char-name'),age:Number(fieldValue('char-age')),presentation:fieldValue('char-presentation'),build:fieldValue('char-build'),height:fieldValue('char-height'),skin:fieldValue('char-skin'),hairStyle:fieldValue('char-hair-style'),hair:fieldValue('char-hair'),eyes:fieldValue('char-eyes'),face:fieldValue('char-face'),clothing:fieldValue('char-clothing'),pose:fieldValue('char-pose'),custom:fieldValue('char-hair-custom'),description:fieldValue('char-description')};}
  function renderCharacterPreview(){var c=characterConfig(),host=document.getElementById('character-preview-content');if(!host)return;host.innerHTML='<strong>'+esc(c.name||'Unnamed character')+'</strong><br>'+esc(c.age)+' years · '+esc(c.presentation)+' · '+esc(c.build)+' · '+esc(c.height)+'<br><span>Skin:</span> '+esc(c.skin)+' · <span>Hair:</span> '+esc(c.hairStyle)+' '+esc(c.hair)+' · <span>Eyes:</span> '+esc(c.eyes)+'<br><span>Face:</span> '+esc(c.face)+' · <span>Clothing:</span> '+esc(c.clothing)+' · <span>Pose:</span> '+esc(c.pose)+(c.custom?'<br><span>Custom:</span> '+esc(c.custom):'')+(c.description?'<br><span>Details:</span> '+esc(c.description):'');}
  ['char-name','char-age','char-presentation','char-build','char-height','char-skin','char-hair-style','char-hair','char-eyes','char-face','char-clothing','char-pose','char-hair-custom','char-description'].forEach(function(id){var el=document.getElementById(id);if(el){el.addEventListener('input',renderCharacterPreview);el.addEventListener('change',renderCharacterPreview);}});
- var ageInput=document.getElementById('char-age'),ageSlider=document.getElementById('char-age-slider');ageInput.addEventListener('input',function(){var n=Number(ageInput.value);if(n>=18&&n<=99)ageSlider.value=n;renderCharacterPreview();});ageSlider.addEventListener('input',function(){ageInput.value=ageSlider.value;renderCharacterPreview();});
+ ['char-age','char-presentation','char-build','char-height','char-skin','char-hair-style','char-hair','char-name'].forEach(function(id){var el=document.getElementById(id);if(el)el.addEventListener('change',updateAraCharacterRenderer);});
+
+ var ageInput=document.getElementById('char-age'),ageSlider=document.getElementById('char-age-slider');ageInput.addEventListener('input',function(){var n=Number(ageInput.value);if(n>=18&&n<=99)ageSlider.value=n;renderCharacterPreview();});ageSlider.addEventListener('input',function(){ageInput.value=ageSlider.value;renderCharacterPreview();});ageSlider.addEventListener('change',updateAraCharacterRenderer);ageInput.addEventListener('change',updateAraCharacterRenderer);
  function currentPrompt(){var output=document.querySelector('input[name="output"]:checked');var parts=['Project: '+(document.getElementById('brief-title').value.trim()||'Untitled'), 'Format: '+(output?output.value:'Portrait image'),'Style: '+document.getElementById('brief-style').value,'Framing: '+document.getElementById('brief-framing').value,'Description: '+document.getElementById('brief-prompt').value.trim()];return parts.join('\n');}
  function authorized(){if(!document.getElementById('adult-confirm').checked){notify('Confirm adult characters and permission for any real-person likeness first.');return false;}if(!document.getElementById('brief-prompt').value.trim()){notify('Add a character or scene description first.');return false;}return true;}
 
@@ -341,8 +398,8 @@ footer{max-width:760px;margin:18px auto 0;padding:0 14px;color:#779b87;font-size
  document.getElementById('copy-brief').addEventListener('click',async function(){if(!authorized())return;try{await navigator.clipboard.writeText(currentPrompt());notify('Prompt copied.');}catch(e){notify('Clipboard access is unavailable in this browser.');}});
  var editingCharacterId=null;
  function setCharacterEditorMode(editing){var button=document.getElementById('save-character');button.textContent=editing?'UPDATE CHARACTER':'SAVE CHARACTER';document.getElementById('cancel-character-edit').hidden=!editing;}
- function loadCharacterIntoEditor(id){var c=state.characters.find(function(item){return String(item.id)===String(id);});if(!c)return;editingCharacterId=c.id;[['char-name','name'],['char-age','age'],['char-presentation','presentation'],['char-build','build'],['char-height','height'],['char-skin','skin'],['char-hair-style','hairStyle'],['char-hair','hair'],['char-eyes','eyes'],['char-face','face'],['char-clothing','clothing'],['char-pose','pose'],['char-hair-custom','custom'],['char-description','description']].forEach(function(pair){var el=document.getElementById(pair[0]);if(!el)return;var value=c[pair[1]];el.value=value==null?el.defaultValue:String(value);});var age=Number(c.age);if(!Number.isInteger(age)||age<18||age>99)age=25;document.getElementById('char-age').value=String(age);document.getElementById('char-age-slider').value=String(age);document.getElementById('char-consent').checked=false;setCharacterEditorMode(true);renderCharacterPreview();showTab('character');notify('Profile loaded. Confirm permission again before updating.');}
- function resetCharacterEditor(){editingCharacterId=null;['char-name','char-age','char-presentation','char-build','char-height','char-skin','char-hair-style','char-hair','char-eyes','char-face','char-clothing','char-pose','char-hair-custom','char-description'].forEach(function(id){var el=document.getElementById(id);if(el)el.value=el.defaultValue;});document.getElementById('char-age-slider').value=document.getElementById('char-age').value;document.getElementById('char-consent').checked=false;setCharacterEditorMode(false);renderCharacterPreview();}
+ function loadCharacterIntoEditor(id){var c=state.characters.find(function(item){return String(item.id)===String(id);});if(!c)return;editingCharacterId=c.id;[['char-name','name'],['char-age','age'],['char-presentation','presentation'],['char-build','build'],['char-height','height'],['char-skin','skin'],['char-hair-style','hairStyle'],['char-hair','hair'],['char-eyes','eyes'],['char-face','face'],['char-clothing','clothing'],['char-pose','pose'],['char-hair-custom','custom'],['char-description','description']].forEach(function(pair){var el=document.getElementById(pair[0]);if(!el)return;var value=c[pair[1]];el.value=value==null?el.defaultValue:String(value);});var age=Number(c.age);if(!Number.isInteger(age)||age<18||age>99)age=25;document.getElementById('char-age').value=String(age);document.getElementById('char-age-slider').value=String(age);document.getElementById('char-consent').checked=false;setCharacterEditorMode(true);renderCharacterPreview();updateAraCharacterRenderer();showTab('character');notify('Profile loaded. Confirm permission again before updating.');}
+ function resetCharacterEditor(){editingCharacterId=null;['char-name','char-age','char-presentation','char-build','char-height','char-skin','char-hair-style','char-hair','char-eyes','char-face','char-clothing','char-pose','char-hair-custom','char-description'].forEach(function(id){var el=document.getElementById(id);if(el)el.value=el.defaultValue;});document.getElementById('char-age-slider').value=document.getElementById('char-age').value;document.getElementById('char-consent').checked=false;setCharacterEditorMode(false);renderCharacterPreview();updateAraCharacterRenderer();}
  document.getElementById('save-character').addEventListener('click',function(){var c=characterConfig();if(!c.name){notify('Enter a character name.');return;}if(!Number.isInteger(c.age)||c.age<18||c.age>99){notify('Character age must be 18 or older.');return;}if(!document.getElementById('char-consent').checked){notify('Confirm this is fictional or that the adult likeness is used with permission.');return;}if(editingCharacterId!==null){var existing=state.characters.find(function(item){return String(item.id)===String(editingCharacterId);});if(!existing){notify('That saved profile no longer exists.');resetCharacterEditor();return;}c.id=existing.id;c.created=existing.created||new Date().toISOString();c.updated=new Date().toISOString();state.characters=state.characters.map(function(item){return String(item.id)===String(editingCharacterId)?c:item;});if(persist()){notify('Character profile updated.');resetCharacterEditor();}}else{c.id=Date.now();c.created=new Date().toISOString();state.characters.unshift(c);if(persist()){notify('Character profile saved.');}}});
  document.getElementById('character-to-brief').addEventListener('click',function(){var c=characterConfig();if(!c.name){notify('Add a character name first.');return;}var details=[c.name+', age '+c.age,c.presentation+' presentation',c.build+' build',c.height,c.skin+' skin',c.hairStyle+' '+c.hair+' hair',c.eyes+' eyes',c.face+' face',c.clothing+' clothing',c.pose+' pose',c.custom,c.description].filter(Boolean).join(', ');document.getElementById('brief-prompt').value=details;showTab('create');notify('Character details added to the image brief.');});
  function characterProfileText(c){return[c.name?c.name+', age '+c.age:'',c.presentation?c.presentation+' presentation':'',c.build?c.build+' build':'',c.height,c.skin?c.skin+' skin':'',c.hair?[c.hairStyle,c.hair].filter(Boolean).join(' ')+' hair':'',c.eyes?c.eyes+' eyes':'',c.face?c.face+' face':'',c.clothing?c.clothing+' clothing':'',c.pose?c.pose+' pose':'',c.custom,c.description].filter(Boolean).join(' · ');}
