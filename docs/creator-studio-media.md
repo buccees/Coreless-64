@@ -77,3 +77,9 @@ library with browser playback for video. The application does not bundle model
 weights or assume a particular GPU. Select and install the compatible
 photorealistic image/video models and their ComfyUI workflow graphs on the
 Coreless host before generation is available.
+
+## Character Generation — 3D renderer
+
+The mobile Character tab now embeds the Ara 3D Gen web component (ara3d@0.22.0) in the existing character editor. It builds the preview on the visitor's device and reads Ara's character data from its CDN. The current adapter maps presentation, adult age, body build, height, skin tint, and the supported braided/shaved/basic hair choices into an Ara character recipe. The renderer uses low detail for mobile performance and provides touch orbit.
+
+The preview is a real rigged 3D human model, not a static illustration. The remaining profile fields (including detailed facial shape, eye colour, and full clothing selection) are still saved in the Coreless profile but are not yet mapped to Ara parameters. The renderer currently requires internet access to load its pinned web component and character data; it is not yet bundled for offline use. Ara's embed and character parameter interface are documented at https://ara3dgen.com/docs/embed/ and its code is MIT-licensed, with CC0 MakeHuman base character data.
