@@ -428,8 +428,8 @@ footer{max-width:760px;margin:18px auto 0;padding:0 14px;color:#779b87;font-size
    status.textContent='The editor has unsaved changes. Save the character profile, wait for its 3D preview to rebuild, then export again.';
    notify('Save the character changes before exporting the model.');return;
   }
-  if(!araEngineReady||!araElement||!araElement.character){
-   status.textContent='The Ara 3D character is not ready yet. Wait for the renderer to finish loading.';
+  if(!araEngineReady||!araElement||!araElement.character||!araStatus||!araStatus.textContent.includes('3D character ready')){
+   status.textContent='The Ara 3D character is still building. Wait until the preview says it is ready before exporting.';
    notify('Wait for the 3D character to finish loading.');return;
   }
   var glb=araElement.character.glb;
