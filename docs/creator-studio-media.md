@@ -84,6 +84,10 @@ The mobile Character tab now embeds the Ara 3D Gen web component (ara3d@0.22.0) 
 
 The preview is a real rigged 3D human model, not a static illustration. The remaining profile fields (including detailed facial shape, eye colour, and full clothing selection) are still saved in the Coreless profile but are not yet mapped to Ara parameters. The renderer currently requires internet access to load its pinned web component and character data; it is not yet bundled for offline use. Ara's embed and character parameter interface are documented at https://ara3dgen.com/docs/embed/ and its code is MIT-licensed, with CC0 MakeHuman base character data.
 
+The Character tab now includes **Save 3D Model to Coreless Library**. After the character profile is saved and the Ara preview is ready, the browser attempts to read the embed's binary GLB model and uploads it to the authenticated local Coreless server. The server checks the GLB 2.0 header and JSON chunk, enforces a 64 MB limit, and stores the model under the persistent Creator Studio asset directory. The saved profile keeps the returned asset ID in browser storage, and the Coreless asset library exposes the GLB as a downloadable model rather than treating it as an image. Character model uploads are ordinary application assets—not GitHub Actions artifacts.
+
+This is the first model-persistence bridge only. It does **not** yet create the multi-angle face-reference images or inject identity conditioning into ComfyUI image/video workflows. If the Ara embed does not expose a GLB on its character.glb property in a particular browser build, the UI reports that export limitation instead of pretending the model was saved.
+
 ## Shared character identity in image and movie prompts
 
 The Create panel includes a **Reuse saved character** selector backed by the same
