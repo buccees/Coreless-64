@@ -83,3 +83,21 @@ Coreless host before generation is available.
 The mobile Character tab now embeds the Ara 3D Gen web component (ara3d@0.22.0) in the existing character editor. It builds the preview on the visitor's device and reads Ara's character data from its CDN. The current adapter maps presentation, adult age, body build, height, skin tint, and the supported braided/shaved/basic hair choices into an Ara character recipe. The renderer uses low detail for mobile performance and provides touch orbit.
 
 The preview is a real rigged 3D human model, not a static illustration. The remaining profile fields (including detailed facial shape, eye colour, and full clothing selection) are still saved in the Coreless profile but are not yet mapped to Ara parameters. The renderer currently requires internet access to load its pinned web component and character data; it is not yet bundled for offline use. Ara's embed and character parameter interface are documented at https://ara3dgen.com/docs/embed/ and its code is MIT-licensed, with CC0 MakeHuman base character data.
+
+## Shared character identity in image and movie prompts
+
+The Create panel includes a **Reuse saved character** selector backed by the same
+browser-local character library as the Character editor. Selecting a saved
+profile adds its saved identity traits to `currentPrompt()`. Both the image and
+video submission paths use that shared prompt builder, so age, presentation,
+body build, height, skin tone, hair, eyes, face, clothing, pose, and custom
+profile details are carried into both media requests. The selector preserves
+its choice while the saved profile remains available and refreshes when the
+library changes.
+
+This is prompt-level identity continuity, not a guarantee of pixel-identical
+faces: the current local ComfyUI API accepts text prompts in this integration.
+For stronger visual identity locking, a compatible image/video workflow must
+also accept a character reference image or generated first-frame input. The
+Ara 3D preview is not currently exported as a reference image or 3D asset into
+ComfyUI jobs.
