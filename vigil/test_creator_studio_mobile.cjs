@@ -41,3 +41,9 @@ for (const script of inlineScripts) new vm.Script(script, { filename: 'creator-s
 
 assert.doesNotMatch(html, /<script[^>]+src=["']https?:\/\//i, 'mobile page must not load remote executable scripts');
 console.log('Creator Studio mobile interface, adult-character guardrails, local library, navigation link, and inline JavaScript syntax passed.');
+
+assert.match(html, /id="brief-character"/);
+assert.match(html, /function selectedCharacter\(\)/);
+assert.match(html, /REUSABLE CHARACTER IDENTITY/);
+assert.match(html, /preserve this same fictional adult character across generated images and movie frames/);
+assert.ok(html.includes("prompt:currentPrompt()"));
