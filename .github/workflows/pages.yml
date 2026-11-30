@@ -47,9 +47,12 @@ concurrency:
 
 jobs:
   build:
-    timeout-minutes: 15
+    timeout-minutes: 20
     if: github.ref == 'refs/heads/vigil-spatial-awareness'
     runs-on: ubuntu-22.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -152,13 +155,6 @@ jobs:
         with:
           path: site
 
-  deploy:
-    needs: build
-    runs-on: ubuntu-22.04
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
       - name: Deploy Pages
         id: deployment
         uses: actions/deploy-pages@v4
