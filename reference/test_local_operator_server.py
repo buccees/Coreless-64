@@ -12,7 +12,7 @@ def _app(password, page, tmp_path):
     return create_lan_app(password=password, page_path=page, system=system)
 
 
-def _request(app, path="/", method="GET", body=b"", cookie=None, origin=None):
+def _request(app, path="/", method="GET", body=b"", cookie=None, origin=None, content_type="application/json"):
     from urllib.parse import urlsplit
 
     parsed_path = urlsplit(path)
@@ -21,6 +21,7 @@ def _request(app, path="/", method="GET", body=b"", cookie=None, origin=None):
         "QUERY_STRING": parsed_path.query,
         "REQUEST_METHOD": method,
         "CONTENT_LENGTH": str(len(body)),
+        "CONTENT_TYPE": content_type,
         "wsgi.input": io.BytesIO(body),
         "REMOTE_ADDR": "127.0.0.1",
         "HTTP_HOST": "127.0.0.1:8443",
@@ -721,3 +722,96 @@ def test_creator_studio_media_api_authenticates_and_serves_generated_assets(tmp_
     response, body = _request(app, "/api/creator/assets/" + "b" * 32, cookie=token)
     assert response["status"] == "200 OK" and body == b"image-bytes"
     assert response["headers"]["Content-Type"] == "image/png"
+
+
+def _minimal_glb():
+    document = json.dumps({"asset": {"version": "2.0"}}).encode("utf-8")
+    document += b" " * ((4 - len(document) % 4) % 4)
+    total_length = 12 + 8 + len(document)
+    return (
+        b"glTF"
+        + (2).to_bytes(4, "little")
+        + total_length.to_bytes(4, "little")
+        + len(document).to_bytes(4, "little")
+        + b"JSON"
+        + document
+    )
+
+
+def test_creator_character_model_upload_requires_auth_and_persists_glb(tmp_path):
+    from ai.media_runtime import CreatorMediaRuntime
+
+    page = tmp_path / "operator-display.html"
+    page.write_text("creator studio", encoding="utf-8")
+    runtime = CreatorMediaRuntime(library_dir=tmp_path / "creator-assets")
+    app = create_lan_app(
+        password="a-strong-test-password-123",
+        page_path=page,
+        system=CorelessSystem(storage_path=tmp_path / "owned-machine.img"),
+        creator_media_runtime=runtime,
+    )
+    model = _minimal_glb()
+    path = "/api/creator/characters/character-001/model"
+
+    response, body = _request(
+        app, path, method="POST", body=model, origin="https://127.0.0.1:8443",
+        content_type="model/gltf-binary",
+    )
+    assert response["status"] == "401 Unauthorized"
+
+    response, body = _request(
+        app, "/api/operator/login", method="POST",
+        body=json.dumps({"password": "a-strong-test-password-123"}).encode(),
+        origin="https://127.0.0.1:8443",
+    )
+    assert response["status"] == "200 OK"
+    token = response["headers"]["Set-Cookie"].split(";", 1)[0]
+
+    response, body = _request(
+        app, path, method="POST", body=model, cookie=token,
+        origin="https://127.0.0.1:8443", content_type="model/gltf-binary",
+    )
+    assert response["status"] == "201 Created"
+    saved = json.loads(body)
+    assert saved["media_type"] == "character_model"
+    assert saved["character_id"] == "character-001"
+    assert saved["content_type"] == "model/gltf-binary"
+    assert saved["bytes"] == len(model)
+    raw, content_type, filename = runtime.read_asset(saved["asset_id"])
+    assert raw == model
+    assert content_type == "model/gltf-binary"
+    assert filename.endswith(".glb")
+
+
+def test_creator_character_model_rejects_invalid_glb_and_content_type(tmp_path):
+    from ai.media_runtime import CreatorMediaRuntime
+
+    runtime = CreatorMediaRuntime(library_dir=tmp_path / "creator-assets")
+    try:
+        runtime.save_character_model("character-001", b"glTF" + b"\\x00" * 20)
+    except ValueError as exc:
+        assert "GLB" in str(exc)
+    else:
+        raise AssertionError("malformed GLB must be rejected")
+    assert runtime.list_assets() == []
+
+    page = tmp_path / "operator-display.html"
+    page.write_text("creator studio", encoding="utf-8")
+    app = create_lan_app(
+        password="a-strong-test-password-123",
+        page_path=page,
+        system=CorelessSystem(storage_path=tmp_path / "owned-machine.img"),
+        creator_media_runtime=runtime,
+    )
+    response, body = _request(
+        app, "/api/operator/login", method="POST",
+        body=json.dumps({"password": "a-strong-test-password-123"}).encode(),
+        origin="https://127.0.0.1:8443",
+    )
+    token = response["headers"]["Set-Cookie"].split(";", 1)[0]
+    response, body = _request(
+        app, "/api/creator/characters/character-001/model", method="POST",
+        body=_minimal_glb(), cookie=token, origin="https://127.0.0.1:8443",
+        content_type="application/octet-stream",
+    )
+    assert response["status"] == "415 Unsupported Media Type"
