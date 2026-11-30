@@ -357,6 +357,34 @@ def create_lan_app(
                 return _json(start_response, "503 Service Unavailable", {"error": "creator_video_submission_failed"})
             return _json(start_response, "202 Accepted", result)
 
+        if path.startswith("/api/creator/characters/") and path.endswith("/model"):
+            if method != "POST":
+                return _json(start_response, "405 Method Not Allowed", {"error": "method_not_allowed"}, [("Allow", "POST")])
+            if context is None:
+                return _json(start_response, "401 Unauthorized", {"error": "unauthorized"})
+            origin = environ.get("HTTP_ORIGIN")
+            expected_origin = "https://" + environ.get("HTTP_HOST", "")
+            if not origin or origin != expected_origin:
+                return _json(start_response, "403 Forbidden", {"error": "origin_not_allowed"})
+            character_id = path[len("/api/creator/characters/"):-len("/model")].strip("/")
+            if not character_id or "/" in character_id or len(character_id) > 64:
+                return _json(start_response, "400 Bad Request", {"error": "invalid_character_id"})
+            if environ.get("CONTENT_TYPE", "").split(";", 1)[0].strip().lower() != "model/gltf-binary":
+                return _json(start_response, "415 Unsupported Media Type", {"error": "glb_content_type_required"})
+            try:
+                length = int(environ.get("CONTENT_LENGTH") or "0")
+                if length < 12 or length > 64 * 1024 * 1024:
+                    raise ValueError("GLB upload must be between 12 bytes and 64 MB")
+                raw = environ["wsgi.input"].read(length)
+                if len(raw) != length:
+                    raise ValueError("incomplete GLB upload")
+                result = creator_media_runtime.save_character_model(character_id, raw)
+            except (ValueError, TypeError) as exc:
+                return _json(start_response, "400 Bad Request", {"error": "invalid_character_model", "detail": str(exc)})
+            except Exception:
+                return _json(start_response, "503 Service Unavailable", {"error": "character_model_save_failed"})
+            return _json(start_response, "201 Created", result)
+
         if path.startswith("/api/creator/jobs/"):
             if method != "GET":
                 return _json(start_response, "405 Method Not Allowed", {"error": "method_not_allowed"}, [("Allow", "GET")])
