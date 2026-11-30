@@ -18,6 +18,12 @@ assert.doesNotMatch(html, /Image generation will be connected in a later phase/)
 assert.match(html, /localStorage/);
 assert.match(html, /min="18"/);
 assert.match(html, /id="char-consent"/);
+assert.match(html, /data-load-character/);
+assert.match(html, /function loadCharacterIntoEditor\(/);
+assert.match(html, /function resetCharacterEditor\(/);
+assert.match(html, /UPDATE CHARACTER/);
+assert.match(html, /Profile loaded\. Confirm permission again before updating\./);
+assert.match(html, /el\.value=el\.defaultValue/);
 assert.match(html, /id="adult-confirm"/);
 assert.match(html, /CORELESS HOME/);
 assert.match(index, /href="creator-studio-mobile\.html"[^>]*>AI CREATOR<\/a>/);
