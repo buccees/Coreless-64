@@ -450,7 +450,7 @@ footer{max-width:760px;margin:18px auto 0;padding:0 14px;color:#779b87;font-size
    saved.modelAssetId=result.asset_id;saved.modelSavedAt=result.created;
    if(!persist())throw new Error('Model saved on Coreless, but its asset ID could not be recorded in this browser.');
    status.textContent='3D model saved in Coreless asset library · '+result.bytes+' bytes. This is the reusable model source; image/video reference conditioning is the next integration step.';
-   renderLibrary();notify('3D character model saved to Coreless.');
+   renderLibrary();await loadCorelessAssets();notify('3D character model saved to Coreless.');
   }catch(error){status.textContent='3D model save failed: '+error.message;}
   finally{button.disabled=false;}
  });
