@@ -47,3 +47,6 @@ assert.match(html, /function selectedCharacter\(\)/);
 assert.match(html, /REUSABLE CHARACTER IDENTITY/);
 assert.match(html, /preserve this same fictional adult character across generated images and movie frames/);
 assert.ok(html.includes("prompt:currentPrompt()"));
+
+assert.match(html, /refreshCharacterSelector\(\);notify\('Character profile saved\.'/);
+assert.match(html, /refreshCharacterSelector\(\);notify\('Character profile updated\.'/);
