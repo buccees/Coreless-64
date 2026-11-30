@@ -568,14 +568,23 @@ class CreatorMediaRuntime:
             raise ValueError("character_id must contain 1 to 64 characters")
         if any(not (char.isalnum() or char in "-_") for char in character_id):
             raise ValueError("character_id contains unsupported characters")
-        if not isinstance(raw, bytes) or len(raw) < 12 or len(raw) > 64 * 1024 * 1024:
-            raise ValueError("character model must be a GLB file no larger than 64 MB")
+        if not isinstance(raw, bytes) or len(raw) < 20 or len(raw) > 64 * 1024 * 1024:
+            raise ValueError("character model must be a GLB file between 20 bytes and 64 MB")
         if raw[:4] != b"glTF":
             raise ValueError("character model is not a binary glTF (GLB) file")
         version = int.from_bytes(raw[4:8], "little")
         declared_length = int.from_bytes(raw[8:12], "little")
-        if version != 2 or declared_length != len(raw):
-            raise ValueError("character model has an invalid GLB 2.0 header or length")
+        json_chunk_length = int.from_bytes(raw[12:16], "little")
+        if (
+            version != 2 or declared_length != len(raw)
+            or raw[16:20] != b"JSON" or json_chunk_length < 2
+            or 20 + json_chunk_length > len(raw)
+        ):
+            raise ValueError("character model has an invalid GLB 2.0 header or JSON chunk")
+        try:
+            json.loads(raw[20:20 + json_chunk_length].decode("utf-8").rstrip(" \t\r\n\0"))
+        except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+            raise ValueError("character model contains an invalid GLB JSON chunk") from exc
         asset_id = uuid.uuid4().hex
         filename = asset_id + ".glb"
         self.library_dir.mkdir(parents=True, exist_ok=True)
