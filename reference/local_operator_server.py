@@ -373,7 +373,7 @@ def create_lan_app(
                 return _json(start_response, "415 Unsupported Media Type", {"error": "glb_content_type_required"})
             try:
                 length = int(environ.get("CONTENT_LENGTH") or "0")
-                if length < 12 or length > 64 * 1024 * 1024:
+                if length < 20 or length > 64 * 1024 * 1024:
                     raise ValueError("GLB upload must be between 12 bytes and 64 MB")
                 raw = environ["wsgi.input"].read(length)
                 if len(raw) != length:
