@@ -562,6 +562,36 @@ class CreatorMediaRuntime:
                 job["error"] = "Media generation failed while retrieving the worker result."
                 return dict(job)
 
+    def save_character_model(self, character_id: str, raw: bytes) -> dict:
+        """Persist an Ara GLB model as a reusable Creator Studio character asset."""
+        if not isinstance(character_id, str) or not character_id or len(character_id) > 64:
+            raise ValueError("character_id must contain 1 to 64 characters")
+        if any(not (char.isalnum() or char in "-_") for char in character_id):
+            raise ValueError("character_id contains unsupported characters")
+        if not isinstance(raw, bytes) or len(raw) < 12 or len(raw) > 64 * 1024 * 1024:
+            raise ValueError("character model must be a GLB file no larger than 64 MB")
+        if raw[:4] != b"glTF":
+            raise ValueError("character model is not a binary glTF (GLB) file")
+        version = int.from_bytes(raw[4:8], "little")
+        declared_length = int.from_bytes(raw[8:12], "little")
+        if version != 2 or declared_length != len(raw):
+            raise ValueError("character model has an invalid GLB 2.0 header or length")
+        asset_id = uuid.uuid4().hex
+        filename = asset_id + ".glb"
+        self.library_dir.mkdir(parents=True, exist_ok=True)
+        (self.library_dir / filename).write_bytes(raw)
+        asset = {
+            "asset_id": asset_id, "filename": filename,
+            "content_type": "model/gltf-binary", "media_type": "character_model",
+            "title": "Saved 3D character model", "character_id": character_id,
+            "source": "Ara 3D Gen", "bytes": len(raw),
+            "created": datetime.now(timezone.utc).isoformat(),
+        }
+        with self._lock:
+            self._assets[asset_id] = asset
+            self._save_index()
+        return dict(asset)
+
     def list_assets(self) -> list[dict]:
         with self._lock:
             return [dict(item) for item in sorted(
