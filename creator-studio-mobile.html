@@ -169,7 +169,7 @@ footer{max-width:760px;margin:18px auto 0;padding:0 14px;color:#779b87;font-size
     <ara-character id="character-3d-renderer" preset="The Soldier" animation="idle" detail="low" background="#07110e" zoom orbit="true" margin="1.45"></ara-character>
     <p id="character-renderer-status" class="renderer-status" role="status" aria-live="polite">Loading Ara 3D character engine…</p>
    </div>
-   <div class="character-preview"><h2>LIVE CHARACTER SPECIFICATION</h2><p class="help">Selections update this profile immediately. The 3D renderer is the next phase.</p><div id="character-preview-content" class="character-preview-content" aria-live="polite"></div></div>
+   <div class="character-preview"><h2>LIVE CHARACTER SPECIFICATION</h2><p class="help">Selections update this profile immediately. The live 3D preview above reflects supported body settings.</p><div id="character-preview-content" class="character-preview-content" aria-live="polite"></div></div>
    <label class="checkline"><input type="checkbox" id="char-consent"><span>This character is fictional, or any real person's likeness is used with that adult person's explicit permission.</span></label>
    <div class="actions">
     <button class="btn" type="button" id="save-character">SAVE CHARACTER</button>
@@ -223,7 +223,7 @@ footer{max-width:760px;margin:18px auto 0;padding:0 14px;color:#779b87;font-size
   var hairStyle=c.hairStyle==='Braided'?'box_braids':(c.hairStyle==='Shaved'?'buzz':'short02');
   var preset=presentation==='Feminine'?'The Female Executive':(presentation==='Androgynous'?'The Adventurer':'The Soldier');
   return {kind:'ara-character',version:1,preset:preset,params:{
-   name:c.name||'Coreless character',ageYears:Number(c.age)||25,
+   name:c.name||'Coreless character',ageYears:Math.min(90,Math.max(18,Number(c.age)||25)),
    gender:presentation==='Feminine'?0:(presentation==='Masculine'?1:0.5),
    muscle:body[0],weight:body[1],height:height,skinTint:skin,hair:hairStyle,hairColor:hairColor,
    detail:'low',rig:'game',restPose:'A',animations:true,expression:'neutral'
