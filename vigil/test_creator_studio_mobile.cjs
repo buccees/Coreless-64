@@ -50,3 +50,10 @@ assert.ok(html.includes("prompt:currentPrompt()"));
 
 assert.match(html, /refreshCharacterSelector\(\);notify\('Character profile saved\.'/);
 assert.match(html, /refreshCharacterSelector\(\);notify\('Character profile updated\.'/);
+
+assert.match(html, /id="save-character-model"/);
+assert.match(html, /id="character-model-status"/);
+assert.match(html, /var glb=araElement\.character\.glb/);
+assert.ok(html.includes("/api/creator/characters/"));
+assert.match(html, /The editor has unsaved changes/);
+assert.match(html, /OPEN \/ SAVE 3D MODEL/);
