@@ -20,9 +20,6 @@ jobs:
     timeout-minutes: 20
     if: github.ref == 'refs/heads/vigil-spatial-awareness'
     runs-on: ubuntu-22.04
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
