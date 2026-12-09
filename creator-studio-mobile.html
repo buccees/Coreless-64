@@ -72,6 +72,85 @@ footer{max-width:760px;margin:18px auto 0;padding:0 14px;color:#779b87;font-size
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 .character-renderer{width:100%;max-width:520px;margin:12px auto 4px;border:1px solid #315f49;border-radius:12px;overflow:hidden;background:radial-gradient(ellipse at 50% 25%,#1c3d2c,#07110e 72%)}.character-renderer ara-character{display:block;width:100%;height:min(112vw,460px);max-height:460px;--unused:0}.renderer-status{font-size:11px;color:var(--muted);text-align:center;margin:6px 0 0}.character-renderer ara-character::part(status){color:#f2d898}
 </style>
+<style id="creator-holographic-theme">
+:root{
+  --bg:#06091a;--panel:rgba(13,23,52,.78);--panel2:rgba(24,32,72,.78);
+  --line:rgba(117,203,255,.44);--green:#83eaff;--mint:#c5f6ff;
+  --gold:#d2b4ff;--text:#e4f8ff;--muted:#9eb8dc;--red:#ff9acb;
+}
+html{background:#050819}
+body{
+  background:
+    radial-gradient(ellipse at 12% -8%,rgba(48,137,185,.28),transparent 42%),
+    radial-gradient(ellipse at 92% 6%,rgba(120,75,188,.23),transparent 38%),
+    radial-gradient(ellipse at 50% 100%,rgba(37,104,170,.16),transparent 44%),
+    linear-gradient(145deg,#050817,#0b1230 58%,#100b25);
+  color:var(--text);
+}
+body:before{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.20;
+  background-image:linear-gradient(rgba(121,207,255,.15) 1px,transparent 1px),linear-gradient(90deg,rgba(121,207,255,.12) 1px,transparent 1px);
+  background-size:38px 38px;
+  mask-image:radial-gradient(ellipse at center,#000 20%,transparent 88%);
+}
+.app-header,.bottom-nav{
+  background:rgba(5,11,31,.83);
+  border-color:rgba(120,212,255,.42);
+  box-shadow:0 8px 28px rgba(0,0,0,.28),0 0 18px rgba(83,182,255,.09);
+  backdrop-filter:blur(22px) saturate(145%);
+}
+.brand-name{color:#c8f8ff;text-shadow:0 0 18px rgba(104,218,255,.3)}
+.brand-sub,.hero p,footer{color:#9db8d8}
+.exit-link{color:#e1ccff;border-color:rgba(142,204,255,.45);background:rgba(30,37,83,.48)}
+h1{color:#effcff;text-shadow:0 0 28px rgba(115,218,255,.20)}
+.eyebrow,label{color:#9feeff}
+.status{
+  background:linear-gradient(120deg,rgba(49,56,108,.62),rgba(32,41,83,.60));
+  border-color:rgba(192,173,255,.48);color:#e5dcff;
+  box-shadow:inset 0 1px rgba(255,255,255,.12),0 0 18px rgba(141,121,255,.10);
+  backdrop-filter:blur(12px);
+}
+.led{background:#d4b5ff;box-shadow:0 0 10px #c5a6ff}
+.tab{
+  border-color:rgba(113,201,255,.36);
+  background:linear-gradient(145deg,rgba(19,49,82,.70),rgba(32,31,79,.66));
+  color:#a9c4e2;border-radius:6px;
+  box-shadow:inset 0 1px rgba(255,255,255,.10);
+}
+.tab[aria-selected=true]{
+  background:linear-gradient(125deg,rgba(39,126,163,.66),rgba(91,69,150,.60));
+  color:#f3fdff;border-color:#a4edff;
+  box-shadow:inset 0 -2px #d0b2ff,0 0 18px rgba(104,201,255,.18);
+}
+.card,.character-preview,.character-renderer,.item,.empty{
+  background:linear-gradient(145deg,rgba(19,36,76,.78),rgba(10,17,48,.74) 58%,rgba(47,34,83,.45));
+  border-color:rgba(113,201,255,.36);
+  border-radius:9px;
+  box-shadow:inset 0 1px rgba(242,250,255,.10),0 12px 30px rgba(0,0,0,.24);
+  backdrop-filter:blur(14px) saturate(130%);
+}
+.card h2,.item h3{color:#e7faff}
+input[type=text],input[type=number],textarea,select{
+  background:rgba(5,13,37,.86);border-color:rgba(111,198,255,.42);color:#e8faff;border-radius:6px;
+}
+input:focus,textarea:focus,select:focus{
+  border-color:#a4efff;box-shadow:0 0 0 2px rgba(112,204,255,.16),0 0 18px rgba(91,185,255,.15);
+}
+.choice span{background:rgba(5,14,39,.82);border-color:rgba(108,193,255,.36);color:#a9c4df;border-radius:6px}
+.choice input:checked+span{background:linear-gradient(130deg,rgba(37,118,151,.60),rgba(84,65,142,.56));border-color:#a2ecff;color:#f3fdff}
+.checkline,.notice{background:rgba(39,35,78,.48);border-color:rgba(194,170,255,.46);color:#e3dcff}
+.btn,.small-btn{
+  border-color:rgba(135,218,255,.58);border-radius:6px;
+  background:linear-gradient(130deg,rgba(34,111,152,.86),rgba(79,62,145,.86));
+  color:#effcff;box-shadow:inset 0 1px rgba(255,255,255,.18),0 0 18px rgba(92,184,255,.14);
+}
+.btn.secondary{background:rgba(18,28,65,.84);color:#c5eaff;border-color:rgba(131,195,255,.40)}
+.btn:hover:not(:disabled),.small-btn:hover{filter:brightness(1.16);box-shadow:0 0 22px rgba(96,194,255,.22)}
+.bottom-nav a{color:#abd8ef}
+.metric-row{border-color:rgba(103,190,255,.22)}
+.metric-row span{color:#9fbad7}.metric-row strong{color:#c9f5ff}
+@media(prefers-reduced-motion:reduce){body:before{display:none}}
+</style>
 </head>
 <body>
 <header class="app-header">

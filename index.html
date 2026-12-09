@@ -501,7 +501,220 @@ button[aria-pressed="true"],button[aria-selected="true"]{
 .vigil-celestial-name{font-size:17px;font-weight:bold;color:#d6f5df;overflow-wrap:anywhere}.vigil-celestial-class{margin:4px 0 12px;color:#83d6a8;letter-spacing:.1em}
 .vigil-celestial-readout dl{display:grid;grid-template-columns:1fr;gap:3px;margin:0}.vigil-celestial-readout dt{color:#6fa58a;font-size:9px}.vigil-celestial-readout dd{margin:0 0 6px;color:#e0f4e7}.vigil-celestial-readout p{color:#a9c9b6;margin:10px 0}.vigil-celestial-readout .vigil-celestial-caveat{padding-top:9px;border-top:1px solid #244e3a;color:#849f8f;font-size:9px}
 @media(max-width:760px){.vigil-celestial-layout{grid-template-columns:minmax(0,1fr)}#vigil-celestial-world-canvas{min-height:240px}}
-</style><link rel="stylesheet" href="daedalus-rd.css"><script src="daedalus-rd.js?v=daedalus-rd-5" defer></script><script src="vigil-rd-labs.js?v=daedalus-rd-3" defer></script><script src="elder-scrolls-astronomy.js?v=3" defer></script><script src="nirn-gravity-model.js?v=1" defer></script><script src="nirn-coupled-world.js?v=2" defer></script><!-- R&D asset deployment trigger --><script src="vigil-celestial-world-view.js?v=1" defer></script></head>
+</style><link rel="stylesheet" href="daedalus-rd.css"><script src="daedalus-rd.js?v=daedalus-rd-5" defer></script><script src="vigil-rd-labs.js?v=daedalus-rd-3" defer></script><script src="elder-scrolls-astronomy.js?v=3" defer></script><script src="nirn-gravity-model.js?v=1" defer></script><script src="nirn-coupled-world.js?v=2" defer></script><!-- R&D asset deployment trigger --><script src="vigil-celestial-world-view.js?v=1" defer></script><style id="vigil-holographic-theme">
+/* VIGIL // HOLOGRAPHIC INTERFACE SYSTEM */
+:root{
+  color-scheme:dark;
+  --holo-cyan:#8ceeff;
+  --holo-ice:#d7fbff;
+  --holo-violet:#b8a5ff;
+  --holo-blue:#589dff;
+  --holo-mint:#8bffe0;
+  --holo-glass:rgba(7,14,34,.68);
+  --holo-edge:rgba(112,222,255,.38);
+}
+html{background:#05091a}
+body{
+  isolation:isolate;
+  background:
+    radial-gradient(ellipse at 12% 8%,rgba(28,107,157,.23),transparent 38%),
+    radial-gradient(ellipse at 88% 16%,rgba(109,71,189,.18),transparent 34%),
+    radial-gradient(ellipse at 52% 92%,rgba(24,119,150,.17),transparent 42%),
+    linear-gradient(145deg,#040716 0%,#071127 48%,#08091d 100%);
+  color:#d9f7ff;
+}
+body:not(.settings-no-motion):before,
+body.settings-no-motion:before{
+  content:"";
+  display:block!important;
+  position:fixed;
+  inset:0;
+  z-index:-1;
+  pointer-events:none;
+  opacity:.2;
+  background-image:
+    linear-gradient(rgba(102,205,255,.16) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(102,205,255,.13) 1px,transparent 1px),
+    repeating-linear-gradient(0deg,transparent 0 5px,rgba(153,228,255,.025) 6px);
+  background-size:42px 42px,42px 42px,100% 7px;
+  mask-image:radial-gradient(ellipse at center,#000 15%,transparent 86%);
+}
+body:after{
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:-1;
+  pointer-events:none;
+  opacity:.55;
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(128,225,255,.10),transparent 44%),
+    linear-gradient(112deg,transparent 20%,rgba(143,104,255,.035) 48%,transparent 74%);
+}
+.sheet{
+  position:relative;
+  border:1px solid rgba(118,222,255,.42);
+  border-radius:14px;
+  background:linear-gradient(145deg,rgba(9,20,47,.76),rgba(7,13,34,.62));
+  box-shadow:0 24px 70px rgba(0,0,0,.42),0 0 28px rgba(67,179,255,.11),inset 0 1px rgba(226,250,255,.12);
+  backdrop-filter:blur(18px) saturate(135%);
+}
+.sheet:before{
+  content:"";
+  position:absolute;
+  left:5%;
+  right:5%;
+  top:-1px;
+  height:1px;
+  pointer-events:none;
+  background:linear-gradient(90deg,transparent,var(--holo-cyan),var(--holo-violet),transparent);
+  opacity:.9;
+}
+header,.project,.subhead,.panel,footer{
+  border-color:rgba(100,206,255,.28);
+}
+header{
+  background:linear-gradient(115deg,rgba(16,48,83,.66),rgba(18,23,59,.55) 58%,rgba(64,42,100,.35));
+  box-shadow:inset 0 1px rgba(224,250,255,.11),0 10px 32px rgba(0,0,0,.16);
+  backdrop-filter:blur(14px);
+}
+header>div{border-color:rgba(119,213,255,.22)}
+.brand{color:var(--holo-ice);text-shadow:0 0 18px rgba(115,226,255,.25)}
+.brand small,.meta,.classification{color:#9bdcf4}
+.project{
+  background:linear-gradient(105deg,rgba(16,51,80,.52),rgba(26,26,68,.42),rgba(49,34,84,.28));
+  box-shadow:inset 0 1px rgba(228,249,255,.09);
+}
+.project strong{color:#e3fbff;text-shadow:0 0 22px rgba(110,221,255,.22)}
+.subhead{
+  background:linear-gradient(90deg,rgba(17,65,91,.48),rgba(51,40,99,.32),transparent);
+  color:#a8eaff;
+}
+.nav-panel{
+  background:linear-gradient(100deg,rgba(5,13,34,.93),rgba(9,20,48,.91) 52%,rgba(21,15,48,.91));
+  border-bottom:1px solid rgba(135,220,255,.46);
+  box-shadow:0 8px 34px rgba(0,0,0,.48),0 1px 16px rgba(76,173,255,.10);
+  backdrop-filter:blur(22px) saturate(150%);
+  scrollbar-width:none;
+}
+.nav-panel::-webkit-scrollbar{display:none}
+.nav-button{
+  position:relative;
+  border:1px solid rgba(115,211,255,.30);
+  border-bottom:2px solid rgba(147,115,255,.48);
+  border-radius:5px;
+  background:linear-gradient(140deg,rgba(29,75,111,.46),rgba(34,34,82,.46) 62%,rgba(80,45,116,.25));
+  color:#a9cde8;
+  box-shadow:inset 0 1px rgba(235,250,255,.12),0 3px 12px rgba(0,0,0,.18);
+  text-shadow:0 0 12px rgba(108,212,255,.16);
+  transition:background .2s,border-color .2s,color .2s,box-shadow .2s,transform .2s;
+}
+.nav-button:hover,.nav-button[aria-pressed="true"]{
+  background:linear-gradient(135deg,rgba(42,139,173,.56),rgba(74,76,161,.52) 58%,rgba(151,93,193,.40));
+  border-color:rgba(171,240,255,.82);
+  border-bottom-color:#b7a3ff;
+  color:#f1fdff;
+  box-shadow:inset 0 1px rgba(255,255,255,.22),0 0 18px rgba(69,196,255,.22),0 0 24px rgba(145,112,255,.13);
+  text-shadow:0 0 12px rgba(156,238,255,.48);
+}
+.nav-panel .settings-launch{position:static;inset:auto;z-index:auto;flex:0 0 auto}
+.panel{
+  background:linear-gradient(145deg,rgba(11,27,54,.79),rgba(8,15,39,.73) 60%,rgba(28,23,62,.50));
+  border:1px solid rgba(111,208,255,.29);
+  border-radius:9px;
+  box-shadow:inset 0 1px rgba(229,250,255,.08),0 10px 28px rgba(0,0,0,.18);
+  backdrop-filter:blur(14px) saturate(125%);
+}
+.panel h2{
+  color:#a8edff;
+  border-bottom-color:rgba(120,214,255,.35);
+  text-shadow:0 0 14px rgba(88,205,255,.24);
+  letter-spacing:1.2px;
+}
+.content{color:#d6edf7}
+.muted,.panel .muted{color:#91b4d2}
+.stat,.statusbox,.terminal-code,.diagram,.spatial-stage,.spatial-track-detail,
+.settings-group,.settings-readout,.settings-system-strip,.wallpaper-info,
+.rd-puzzle-shell,.rd-playfield,.rd-lab-panel,.rd-lab-visual,
+.rd-folder-card,.rd-folder-panel{
+  background-color:rgba(6,17,42,.72);
+  border-color:rgba(103,193,255,.30);
+  box-shadow:inset 0 1px rgba(218,246,255,.06);
+}
+.stat b,.statusbox,.green{color:#9befff}
+.stat span,.caption{color:#a0c7e3}
+.terminal-code{color:#b9eaff}
+a{color:#9beaff}
+a:hover{color:#e4c9ff;text-shadow:0 0 12px rgba(180,155,255,.34)}
+button:not(.nav-button),input[type="button"],input[type="submit"]{
+  border-color:rgba(111,207,255,.48);
+  border-radius:5px;
+  background:linear-gradient(135deg,rgba(23,72,105,.80),rgba(38,38,88,.82));
+  color:#d9f7ff;
+  box-shadow:inset 0 1px rgba(235,251,255,.13),0 4px 14px rgba(0,0,0,.16);
+}
+button:not(.nav-button):hover:not(:disabled),
+input[type="button"]:hover,input[type="submit"]:hover{
+  border-color:rgba(184,239,255,.82);
+  background:linear-gradient(135deg,rgba(36,107,143,.9),rgba(76,67,144,.88));
+  box-shadow:0 0 16px rgba(75,199,255,.20),inset 0 1px rgba(255,255,255,.18);
+}
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+select,textarea{
+  border-color:rgba(105,197,255,.38);
+  background:rgba(4,13,34,.83);
+  color:#e2f8ff;
+  box-shadow:inset 0 1px 8px rgba(0,0,0,.24);
+}
+input:focus,select:focus,textarea:focus{
+  outline:none;
+  border-color:#a1edff!important;
+  box-shadow:0 0 0 2px rgba(107,213,255,.14),0 0 18px rgba(80,179,255,.16)!important;
+}
+.settings-backdrop{background:rgba(2,5,18,.78);backdrop-filter:blur(12px)}
+.settings-panel{
+  background:linear-gradient(145deg,rgba(8,20,46,.97),rgba(16,16,48,.96));
+  border:1px solid rgba(136,221,255,.68);
+  border-radius:12px;
+  box-shadow:0 25px 90px rgba(0,0,0,.62),0 0 35px rgba(94,174,255,.18),inset 0 1px rgba(239,251,255,.13);
+  backdrop-filter:blur(24px);
+}
+.settings-head{border-bottom-color:rgba(124,212,255,.40)}
+.settings-head h2,.settings-group h3,.settings-page-title{color:#a9edff}
+.settings-tab{border-radius:5px!important}
+.settings-tab.active,.settings-tab[aria-selected="true"]{
+  background:linear-gradient(120deg,rgba(36,112,146,.58),rgba(89,70,150,.48))!important;
+  border-color:#a4edff!important;
+  color:#f2fdff!important;
+  box-shadow:inset 0 -2px #b9a7ff,0 0 14px rgba(95,196,255,.16)!important;
+}
+.settings-led{background:#8df3ff;box-shadow:0 0 10px #8df3ff}
+.sc ylla-shell{}
+.scylla-shell,.kraken-shell{
+  border-color:rgba(126,217,255,.54);
+  box-shadow:0 14px 40px rgba(0,0,0,.24),0 0 24px rgba(87,178,255,.12),inset 0 1px rgba(242,252,255,.14);
+  backdrop-filter:blur(16px) saturate(130%);
+}
+.scylla-hero,.kraken-hero{
+  border-color:rgba(145,217,255,.48);
+  box-shadow:inset 0 1px rgba(255,255,255,.12),0 8px 28px rgba(0,0,0,.2);
+}
+.hazard{box-shadow:0 0 12px rgba(255,85,85,.13)}
+.caption{border-top-color:rgba(125,215,255,.32)}
+::selection{background:rgba(105,205,255,.35);color:#fff}
+:focus-visible{outline:2px solid #b2f1ff;outline-offset:3px}
+@media(max-width:760px){
+  body{padding-left:7px;padding-right:7px}
+  .sheet{border-radius:10px;padding:6px}
+  .nav-panel{justify-content:flex-start;gap:5px;padding:6px 7px}
+  .nav-button{min-height:42px;padding:8px 11px;font-size:10px;flex:0 0 auto}
+  .panel{border-radius:7px}
+  .project strong{letter-spacing:1px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
 <body><nav class="nav-panel" aria-label="VIGIL control room sections"><a class="nav-button" href="#login-panel" data-view="login" aria-pressed="false">00 // LOGIN</a><a class="nav-button" href="#overview-panel" data-view="overview" aria-pressed="true">01 // OVERVIEW</a><a class="nav-button" href="#architecture-panel" data-view="architecture" aria-pressed="false">02 // ARCHITECTURE</a><a class="nav-button" href="#spatial-panel" data-view="spatial" aria-pressed="false">03 // SPATIAL INTELLIGENCE</a><a class="nav-button" href="#simulation-panel" data-view="simulation" aria-pressed="false">04 // SIMULATION + SENSOR CONTROL</a><a class="nav-button" href="#specimen-panel" data-view="specimen" aria-pressed="false">05 // SPECIMEN PLATE</a><a class="nav-button" href="#lab-report-panel" data-view="lab-report" aria-pressed="false">06 // LAB REPORT</a><a class="nav-button" href="#notes-panel" data-view="project-history" aria-pressed="false">07 // PROJECT HISTORY</a><a class="nav-button" href="#roadmap-panel" data-view="roadmap" aria-pressed="false">08 // ROADMAP</a><a class="nav-button" href="#ci-panel" data-view="verification" aria-pressed="false">09 // VERIFICATION</a><a class="nav-button" href="#hardware-panel" data-view="hardware" aria-pressed="false">10 // VIRTUAL HARDWARE</a><a class="nav-button" href="#biology-panel" data-view="biology" aria-pressed="false">11 // BIO-SIMULATION</a><a class="nav-button" href="#machine-panel" data-view="machine" aria-pressed="false">12 // MACHINE STATUS</a><a class="nav-button" href="#experimental-panel" data-view="experimental" aria-pressed="false">13 // EXPERIMENTAL FEATURES</a><a class="nav-button" href="#wallpaper-panel" data-view="wallpaper" aria-pressed="false">14 // WALLPAPERS</a><a class="nav-button" href="#rd-panel" data-view="rd" aria-pressed="false">15 // R&amp;D</a><a class="nav-button" href="#maps-panel" data-view="maps" aria-pressed="false">16 // MAPS</a><a class="nav-button" href="#kraken-civilization-panel" data-view="kraken" aria-pressed="false">17 // KRAKEN CIVILIZATION</a><a class="nav-button" href="#scylla-security-panel" data-view="scylla" aria-pressed="false">18 // SCYLLA SECURITY</a><a class="nav-button" href="creator-studio-mobile.html" aria-label="Open mobile Creator Studio">AI CREATOR</a><button type="button" class="nav-button settings-launch" id="site-settings-open" aria-haspopup="dialog" aria-controls="site-settings-panel">⚙ SETTINGS</button></nav><div class="settings-backdrop" id="site-settings-backdrop" hidden><section class="settings-panel" id="site-settings-panel" role="dialog" aria-modal="true" aria-labelledby="site-settings-title" tabindex="-1">
 <div class="settings-head"><div><div class="settings-kicker">VIGIL / CORELESS-64 // CONFIGURATION UTILITY</div><h2 id="site-settings-title">SYSTEM CONFIGURATION</h2><p>Global preferences • subsystem configuration • diagnostics</p></div><button type="button" id="site-settings-close" aria-label="Close settings">CLOSE ✕</button></div>
 <div class="settings-system-strip"><span><i class="settings-led"></i> INTERFACE ONLINE</span><span>RUNTIME: REFERENCE MODE</span><span>DEVICE LINK: NOT CONNECTED</span></div>
