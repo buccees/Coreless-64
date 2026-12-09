@@ -714,6 +714,70 @@ input:focus,select:focus,textarea:focus{
   *,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
 </style>
+
+<style id="vigil-layout-containment">
+/* LAYOUT INTEGRITY // keep every component inside its parent frame */
+html,body{max-width:100%;overflow-x:clip}
+body :is(.sheet,.report-shell,.layout,.workspace,.stack,.panel,.content,.settings-panel,.settings-group,.settings-readout,.rd-lab-grid,.rd-folder-index,.es-gravity-layout,.es-gravity-side,.vigil-celestial-layout,.sim-layout){min-width:0;max-width:100%}
+body :is(.layout,.workspace .layout,.report-shell,.sensor-grid,.sensor-console,.statrow,.spatial-readout,.rd-metrics,.rd-timeline,.rd-orbit-wrap,.rd-upgrade-grid,.rd-physics-engine,.rd-physics-rotors,.rd-physics-dials,.rd-physics-gates,.rd-orbit-physics-wrap,.rd-shape-grid,.rd-edge-controls,.rd-sundial-grid,.rd-lab-grid,.rd-lab-readout,.rd-folder-index,.es-astro-grid,.es-astro-metrics,.es-gravity-layout,.es-gravity-side,.es-gravity-controls,.es-gravity-readouts,.vigil-celestial-layout,.sim-layout,.sim-metrics,.specimen-meta,.specimen-observation-grid,.specimen-scan-grid,.specimen-scan-metadata,.spatial-objects,.track-inspector-grid) > *{min-width:0;max-width:100%}
+body :is(p,li,dt,dd,small,strong,b,label,code,a,.muted,.meta,.classification,.status,.rd-lab-live,.rd-lab-status,.es-astro-head,.es-gravity-head){overflow-wrap:anywhere;word-break:normal}
+body :is(h1,h2,h3,h4,h5,h6){max-width:100%;overflow-wrap:anywhere;word-break:normal}
+body :is(input,select,textarea,button){min-width:0;max-width:100%;box-sizing:border-box}
+body :is(img,svg,canvas,video,iframe){max-width:100%}
+body :is(pre,.terminal-code){max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere;overflow-x:auto}
+body :is(table){max-width:100%;table-layout:fixed}
+body :is(th,td){min-width:0;overflow-wrap:anywhere;word-break:normal}
+.panel,.content,.stack,.stat,.rd-stage,.rd-upgrade,.rd-puzzle-shell,.rd-lab-panel,.rd-lab-visual,.rd-folder-card,.es-astro-card,.es-gravity-viewport,.es-gravity-side,.vigil-celestial-viewport,.sim-board-wrap,.sim-side{min-width:0;max-width:100%}
+.nav-panel{max-width:100vw}
+.nav-button{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;line-height:1.25}
+.project{grid-template-columns:minmax(0,1fr) minmax(0,auto)}
+header{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,.65fr)}
+.settings-choice{min-width:0;flex-wrap:wrap}
+.settings-choice> :first-child{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.settings-choice select,.settings-choice input[type="text"]{min-width:0;max-width:100%}
+.rd-lab-live,.rd-lab-status{white-space:normal;max-width:100%;overflow-wrap:anywhere}
+.rd-ray-grid,.rd-triangle-grid{width:100%;max-width:100%;min-width:0}
+.rd-ray-grid{overflow-x:auto}
+.rd-lab-readout>div,.rd-fusion-row{min-width:0}
+.rd-fusion-row{grid-template-columns:minmax(0,70px) minmax(0,1fr) minmax(0,70px)}
+.sensor-console-title,.sensor-display-head,.vigil-celestial-head,.es-astro-head,.es-gravity-head{min-width:0;max-width:100%;flex-wrap:wrap}
+#vigil-celestial-world-status{max-width:calc(100% - 16px);overflow-wrap:anywhere}
+@media(min-width:761px) and (max-width:980px){
+ body{padding-left:258px;padding-right:14px}
+ .layout,.workspace .layout{grid-template-columns:minmax(0,1fr)!important}
+ footer{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(min-width:761px) and (max-width:1120px){
+ .rd-lab-grid,.es-gravity-layout,.vigil-celestial-layout,.rd-orbit-wrap,.rd-orbit-physics-wrap{grid-template-columns:minmax(0,1fr)!important}
+ .es-gravity-side{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #sensors-panel #rf-evidence-selector{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:760px){
+ body,body.settings-large-text{max-width:100%;overflow-x:clip}
+ .sheet,.report-shell,.layout,.workspace,.stack,.panel,.content{min-width:0;max-width:100%}
+ .layout,.workspace .layout,.rd-lab-grid,.es-gravity-layout,.vigil-celestial-layout,.rd-orbit-wrap,.rd-orbit-physics-wrap{grid-template-columns:minmax(0,1fr)!important}
+ .nav-panel{max-width:100vw}
+ .nav-button{min-width:120px;max-width:160px;white-space:normal;overflow-wrap:anywhere}
+ .spatial-transition-summary>div{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .rd-physics-circuit{max-width:100%;grid-template-columns:repeat(5,minmax(0,1fr))}
+ .rd-physics-circuit>*{min-width:0}
+ .rd-ray-grid{grid-template-columns:repeat(10,minmax(0,1fr))}
+ .rd-fusion-row{grid-template-columns:minmax(0,58px) minmax(0,1fr) minmax(0,58px)}
+ .sim-metrics,.specimen-meta,.specimen-observation-grid,.specimen-scan-metadata{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:420px){
+ body{padding-left:5px;padding-right:5px}
+ .sheet{padding:6px}
+ .content{padding:8px}
+ .project strong{font-size:clamp(16px,5vw,22px);letter-spacing:1px}
+ .classification{letter-spacing:.5px}
+ .sensor-console-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .sim-metrics,.specimen-meta,.specimen-observation-grid,.specimen-scan-metadata{grid-template-columns:minmax(0,1fr)}
+ .spatial-readout{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .rd-physics-rotors,.rd-dials,.rd-switches,.rd-edge-controls{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+</style>
+
 </head>
 <body><nav class="nav-panel" aria-label="VIGIL control room sections"><a class="nav-button" href="#login-panel" data-view="login" aria-pressed="false">00 // LOGIN</a><a class="nav-button" href="#overview-panel" data-view="overview" aria-pressed="true">01 // OVERVIEW</a><a class="nav-button" href="#architecture-panel" data-view="architecture" aria-pressed="false">02 // ARCHITECTURE</a><a class="nav-button" href="#spatial-panel" data-view="spatial" aria-pressed="false">03 // SPATIAL INTELLIGENCE</a><a class="nav-button" href="#simulation-panel" data-view="simulation" aria-pressed="false">04 // SIMULATION + SENSOR CONTROL</a><a class="nav-button" href="#specimen-panel" data-view="specimen" aria-pressed="false">05 // SPECIMEN PLATE</a><a class="nav-button" href="#lab-report-panel" data-view="lab-report" aria-pressed="false">06 // LAB REPORT</a><a class="nav-button" href="#notes-panel" data-view="project-history" aria-pressed="false">07 // PROJECT HISTORY</a><a class="nav-button" href="#roadmap-panel" data-view="roadmap" aria-pressed="false">08 // ROADMAP</a><a class="nav-button" href="#ci-panel" data-view="verification" aria-pressed="false">09 // VERIFICATION</a><a class="nav-button" href="#hardware-panel" data-view="hardware" aria-pressed="false">10 // VIRTUAL HARDWARE</a><a class="nav-button" href="#biology-panel" data-view="biology" aria-pressed="false">11 // BIO-SIMULATION</a><a class="nav-button" href="#machine-panel" data-view="machine" aria-pressed="false">12 // MACHINE STATUS</a><a class="nav-button" href="#experimental-panel" data-view="experimental" aria-pressed="false">13 // EXPERIMENTAL FEATURES</a><a class="nav-button" href="#wallpaper-panel" data-view="wallpaper" aria-pressed="false">14 // WALLPAPERS</a><a class="nav-button" href="#rd-panel" data-view="rd" aria-pressed="false">15 // R&amp;D</a><a class="nav-button" href="#maps-panel" data-view="maps" aria-pressed="false">16 // MAPS</a><a class="nav-button" href="#kraken-civilization-panel" data-view="kraken" aria-pressed="false">17 // KRAKEN CIVILIZATION</a><a class="nav-button" href="#scylla-security-panel" data-view="scylla" aria-pressed="false">18 // SCYLLA SECURITY</a><a class="nav-button" href="creator-studio-mobile.html" aria-label="Open mobile Creator Studio">AI CREATOR</a><button type="button" class="nav-button settings-launch" id="site-settings-open" aria-haspopup="dialog" aria-controls="site-settings-panel">⚙ SETTINGS</button></nav><div class="settings-backdrop" id="site-settings-backdrop" hidden><section class="settings-panel" id="site-settings-panel" role="dialog" aria-modal="true" aria-labelledby="site-settings-title" tabindex="-1">
 <div class="settings-head"><div><div class="settings-kicker">VIGIL / CORELESS-64 // CONFIGURATION UTILITY</div><h2 id="site-settings-title">SYSTEM CONFIGURATION</h2><p>Global preferences • subsystem configuration • diagnostics</p></div><button type="button" id="site-settings-close" aria-label="Close settings">CLOSE ✕</button></div>

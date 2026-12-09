@@ -57,6 +57,46 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline-color:#b9edff;b
 .dot{background:#91f0ff;box-shadow:0 0 10px #91f0ff}
 .foot{border-top-color:rgba(117,204,255,.32);color:#9ebbd9}
 </style>
+
+<style id="operator-layout-containment">
+/* REMOTE OPERATOR // fit all readouts to their panel frames */
+html,body{max-width:100%;overflow-x:clip}
+.shell,.grid,.panel,.row,.endpoint,.statgrid,.list,.item,.spatial-meta,.spatial-objects,.track-inspector,.track-inspector-grid,.track-inspector-block{min-width:0;max-width:100%}
+.shell{width:100%}
+.grid>* ,.statgrid>* ,.row>* ,.endpoint>* ,.spatial-objects>* ,.track-inspector-grid>*{min-width:0;max-width:100%}
+body :is(p,span,strong,b,label,code,a,dt,dd,th,td,h1,h2,h3,h4){overflow-wrap:anywhere;word-break:normal}
+body :is(button,input,select,textarea){min-width:0;max-width:100%;box-sizing:border-box}
+.endpoint{flex:1 1 20rem;min-width:0;flex-wrap:wrap;align-items:center}
+.endpoint>span{flex:0 1 auto;min-width:0;max-width:100%;overflow-wrap:anywhere}
+.endpoint input{flex:1 1 12rem;min-width:0;width:100%;max-width:100%}
+.row button{flex:0 1 auto;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.spatial-meta{align-items:flex-start}
+.spatial-meta>*{min-width:0;max-width:100%;flex:1 1 16rem;overflow-wrap:anywhere}
+.spatial-map{display:block;width:100%;max-width:100%;min-height:0;aspect-ratio:960/520;height:auto}
+.spatial-legend{min-width:0;max-width:100%}
+.spatial-legend span{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.spatial-objects{grid-template-columns:repeat(2,minmax(0,1fr))}
+.track-history{display:block;max-width:100%;overflow-x:auto}
+.measurement-scroll{max-width:100%;overflow-x:auto}
+pre{max-width:100%;white-space:pre-wrap;overflow-x:auto;overflow-wrap:anywhere}
+.foot{min-width:0;overflow-wrap:anywhere}
+@media(max-width:700px){
+ .grid{grid-template-columns:minmax(0,1fr)}
+ .spatial-objects,.track-inspector-grid{grid-template-columns:minmax(0,1fr)}
+ .endpoint{flex-basis:100%}
+ .row{align-items:stretch}
+ .row button{flex:1 1 auto}
+ .spatial-map{aspect-ratio:16/9}
+}
+@media(max-width:420px){
+ .shell{padding:12px}
+ .panel{padding:12px}
+ .statgrid{grid-template-columns:minmax(0,1fr)}
+ .spatial-legend{gap:.55rem}
+ .spatial-meta{display:grid;grid-template-columns:minmax(0,1fr)}
+}
+</style>
+
 </head>
 <body>
 <main class="shell">
