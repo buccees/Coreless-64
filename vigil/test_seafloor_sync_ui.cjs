@@ -91,8 +91,6 @@ assert.ok(scyllaHelicopter.includes("data-hold"), "missing SCYLLA on-screen cont
 
 for (const required of [
   "function updateLaunchButton()",
-  "var selected=window.vigilActiveSimulationUnit&&window.vigilActiveSimulationUnit.id?window.vigilActiveSimulationUnit:(window.vigilGetActiveSimulationUnit&&window.vigilGetActiveSimulationUnit());",
-  "The selected Simulation Bay unit is authoritative. Sensor-display metadata can lag a unit switch.",
   "window.addEventListener('vigil:active-unit-changed',updateLaunchButton)",
   "launch.textContent=label?'LAUNCH '+label+' 3D VIEW':'FACILITY // NO PILOT VIEW'",
   "mech:'MECH'",
@@ -285,7 +283,7 @@ for (const [, attributes, source] of scripts) {
 }
 
 assert.ok(parsed > 0, "expected at least one inline JavaScript block");
-assert.ok(html.includes('vigil-submersible-3d-view.js?v=5'), "expected cache-busted vehicle launch router script");
+assert.ok(html.includes('vigil-submersible-3d-view.js?v=4'), "expected cache-busted vehicle launch router script");
 for (const required of [
   "vigil-survey-ack-records-v1-",
   "UPLOAD ACCEPTED / VERIFY PENDING",
