@@ -4,36 +4,6 @@ on:
   push:
     branches:
       - vigil-spatial-awareness
-    paths:
-      - "index.html"
-      - "creator-studio-mobile.html"
-      - "vigil-scylla-helicopter.js"
-      - "vigil-mech-garage.js"
-      - "vigil-mech-3d-view.js"
-      - "vigil-submersible-3d-view.js"
-      - "vigil-independent-vehicle-3d-views.js"
-      - "vigil-uuv-missions.js"
-      - "daedalus-rd.css"
-      - "daedalus-rd.js"
-      - "vigil-daedalus-orbital-sensor-suite.js"
-      - "vigil-rd-labs.js"
-      - "elder-scrolls-astronomy.js"
-      - "nirn-gravity-model.js"
-      - "nirn-coupled-world.js"
-      - "vigil-celestial-world-view.js"
-      - "vigil/test-nirn-coupled-world.cjs"
-      - "vigil/test_seafloor_sync_ui.cjs"
-      - "vigil/test_creator_studio_mobile.cjs"
-      - "vigil/test-nirn-gravity.cjs"
-      - "rd/plague/**"
-      - "daedalus-mothership.js"
-      - "vigil-fleet-sensor-network.js"
-      - "vigil-rf-sensing.js"
-      - "vigil-mothership-command.js"
-      - "daedalus-rd-integration.js"
-      - "assets/wallpapers/**"
-      - "operator-display.html"
-      - ".github/workflows/pages.yml"
   workflow_dispatch:
 
 permissions:
