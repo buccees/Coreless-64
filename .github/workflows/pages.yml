@@ -140,7 +140,20 @@ jobs:
             count="$(jq --arg name "${EXPECTED_ARTIFACT}" '[.artifacts[] | select(.name == $name and .expired == false)] | length' <<< "${response}")"
             if [ "${count}" -eq 1 ]; then
               echo "Exactly one Pages artifact is visible: ${EXPECTED_ARTIFACT}"
-              exit 0
+              # The listing endpoint can expose the upload before the Pages deployment
+              # endpoint can resolve it. Require a second visibility check after a settle window.
+              sleep 12
+              confirm="$(curl --fail --silent --show-error \
+                -H "Accept: application/vnd.github+json" \
+                -H "Authorization: Bearer ${GH_TOKEN}" \
+                -H "X-GitHub-Api-Version: 2022-11-28" \
+                "${endpoint}")"
+              confirmed="$(jq --arg name "${EXPECTED_ARTIFACT}" '[.artifacts[] | select(.name == $name and .expired == false)] | length' <<< "${confirm}")"
+              if [ "${confirmed}" -eq 1 ]; then
+                echo "Pages artifact remains visible after deployment-index settle window."
+                exit 0
+              fi
+              echo "Pages artifact was not stable after the settle window; continuing bounded retry."
             fi
             if [ "${count}" -gt 1 ]; then
               echo "::error::Expected exactly one Pages artifact named ${EXPECTED_ARTIFACT}; found ${count}."
