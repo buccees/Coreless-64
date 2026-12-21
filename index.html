@@ -897,7 +897,7 @@ $('load').onchange=async()=>{if(busy)return;try{const f=$('load').files[0];if(!f
 
 let gpuOptDevice=null,gpuOptPipeline=null,gpuOptState=null,gpuOptGrad=null,gpuOptRead=null,gpuOptUniform=null,gpuOptCapacity=0;
 function cpuAdamW(ps,step){for(const p of ps){const g=Math.max(-1,Math.min(1,p.g));p.m=.9*p.m+.1*g;p.u=.999*p.u+.001*g*g;p.v-=.001*(p.m/(1-.9**step)/(Math.sqrt(p.u/(1-.999**step))+1e-8)+.01*p.v);}}
-async function enableGpuOptimizer(){if(busy)throw Error('Stop training before changing optimizer devices.');disableGpuOptimizer();const got=await getGPU(),device=got.device,count=params.length,stateBytes=count*12,gradBytes=count*4;if(stateBytes>device.limits.maxStorageBufferBindingSize||gradBytes>device.limits.maxStorageBufferBindingSize){device.destroy();throw Error('Model is larger than this adapter storage-buffer limit.');}
+async function enableGpuOptimizer(){if(busy)throw Error('Stop training before changing optimizer devices.');disableGpuOptimizer();if(!model){selectConfig();init();}const got=await getGPU(),device=got.device,count=params.length,stateBytes=count*12,gradBytes=count*4;if(stateBytes>device.limits.maxStorageBufferBindingSize||gradBytes>device.limits.maxStorageBufferBindingSize){device.destroy();throw Error('Model is larger than this adapter storage-buffer limit.');}
 const code=[
 'struct Config { count:u32, step:u32, lr:f32, wd:f32 };',
 '@group(0) @binding(0) var<storage,read_write> state:array<f32>;',
